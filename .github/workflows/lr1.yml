@@ -1,0 +1,44 @@
+name: Check and publish K3341 lab 1
+on:
+  push:
+    branches: [lr1-build-k3341]
+    paths: ['.github/workflows/lr1.yml']
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify submission archive
+        run: |
+          echo '32587932bc0bd199e9c86ddc9dde82e20a8754dae2ba25a4712f30f5fcaac341  Web_LR1_K3341_Veselkov_Matvey.zip' | sha256sum -c -
+          unzip -q Web_LR1_K3341_Veselkov_Matvey.zip -d "$RUNNER_TEMP/lab"
+      - name: Test UDP, TCP, HTTP, group chat and grade journal
+        run: |
+          cd "$RUNNER_TEMP/lab/students/k3341/laboratory_works/Veselkov_Matvey/laboratory_work_1"
+          python3 check.py
+      - name: Build report
+        run: |
+          python3 -m pip install 'mkdocs>=1.6,<2' 'mkdocs-material>=9.5,<10'
+          cd "$RUNNER_TEMP/lab/students/k3341/laboratory_works/Veselkov_Matvey/laboratory_work_1"
+          mkdocs build --strict --site-dir "$RUNNER_TEMP/report"
+          test -s "$RUNNER_TEMP/report/lr1/report/index.html"
+      - name: Publish only lab files and add report to existing Pages site
+        run: |
+          git config user.name 'Veeslyys'
+          git config user.email 'Veeslyys@users.noreply.github.com'
+          git switch -c lr1-k3341 origin/main
+          cp -R "$RUNNER_TEMP/lab/students" .
+          git add -f -- students/k3341/laboratory_works/Veselkov_Matvey/laboratory_work_1
+          test "$(git diff --cached --name-only | wc -l)" -eq 16
+          git commit -m 'Add laboratory work 1 - Veselkov Matvey K3341'
+          git switch -c report-k3341 origin/gh-pages
+          test ! -e k3341
+          cp -R "$RUNNER_TEMP/report" k3341
+          git add -f -- k3341
+          git commit -m 'Publish K3341 socket lab report under /k3341/'
+          git push --atomic origin lr1-k3341:refs/heads/lr1-k3341 report-k3341:refs/heads/gh-pages
