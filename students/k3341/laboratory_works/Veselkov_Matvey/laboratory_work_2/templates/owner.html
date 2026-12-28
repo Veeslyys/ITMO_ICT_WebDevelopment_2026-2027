@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block body %}<main><a href="/owner/new/">Добавить владельца</a> · <a href="/car/">Автомобили</a>
+{% if owner %}<h2>{{ owner.get_full_name() or owner.username }}</h2>{{ owner.birthday }} · {{ owner.passport }} · {{ owner.address }} · {{ owner.nationality }}
+{% for o in owner.ownership_set.all() %}<p>{{ o.car }} · {{ o.start }} — {{ o.end }}</p>{% endfor %}
+{% else %}{% for p in users %}<p><a href="/owner/{{ p.pk }}">{{ p.username }} {{ p.get_full_name() }}</a></p>{% endfor %}{% endif %}</main>{% endblock %}

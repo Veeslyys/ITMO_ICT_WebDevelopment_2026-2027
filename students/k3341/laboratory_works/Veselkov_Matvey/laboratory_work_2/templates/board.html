@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block body %}
+<h1>Расписание рейсов</h1>
+<form class="line"><input name="q" value="{{ q }}" placeholder="Рейс, город, компания">
+<select name="kind">{% for k,v in [('','Все рейсы'),('in','Прилёт'),('out','Вылет')] %}<option value="{{ k }}" {{ 'selected' if k==kind }}>{{ v }}</option>{% endfor %}</select><button>Найти</button><a href="/">Сбросить</a></form>
+<p>Московское время · Найдено {{ page.paginator.count }}</p>
+{% for f in page %}<article><b>{{ f.departure.strftime('%d.%m %H:%M') }} → {{ f.arrival.strftime('%d.%m %H:%M') }}</b>
+<span>{{ f.route }}<small>{{ f.get_kind_display() }} · {{ f.airline }}</small></span><strong>{{ f.gate }}</strong><a href="/flight/{{ f.pk }}/">{{ f.number }} ↗</a></article>
+{% else %}Рейсов нет{% endfor %}
+<div class="line">{% for n in page.paginator.page_range %}<a href="?q={{ q|urlencode }}&kind={{ kind|urlencode }}&page={{ n }}">{{ '[%s]' % n if n==page.number else n }}</a>{% endfor %}</div>
+{% endblock %}

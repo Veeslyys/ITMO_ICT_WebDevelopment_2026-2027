@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block body %}<main><a href="/car/new/">Добавить авто</a>
+{% if object %}<h2>{{ object }} · {{ object.color }}</h2><a href="edit/">Изменить</a> · <a href="delete/">Удалить</a>
+{% else %}{% for c in object_list %}<p><a href="/car/{{ c.pk }}/">{{ c }}</a></p>{% endfor %}{% endif %}</main>{% endblock %}

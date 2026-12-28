@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block body %}
+<h1>{{ f.number }} · {{ f.route }}</h1>{{ f.airline }} · {{ f.get_kind_display() }} · Гейт {{ f.gate }}
+<p>{{ f.departure }} → {{ f.arrival }} (МСК)</p>
+<section><form method="post">{{ csrf_input }}{{ seat.as_p() }}
+<button name="book">{{ 'Изменить место' if mine else 'Забронировать' }}</button>
+{% if mine %}<button name="cancel" formnovalidate>Отменить бронь</button> Билет {{ mine.ticket or 'ещё не выдан' }}{% endif %}</form></section>
+<main><h2>Пассажиры</h2>
+{% if u.is_staff %}<a href="/admin/project_first_app/booking/add/?flight={{ f.pk }}">Зарегистрировать пассажира</a>{% endif %}
+<table><tr><th>Пассажир</th><th>Место</th>{% if u.is_staff %}<th>Билет</th>{% endif %}</tr>
+{% for b in rows %}<tr><td>{{ b.passenger.get_full_name() or b.passenger.username }}</td><td>{{ b.seat }}</td>
+{% if u.is_staff %}<td><a href="/admin/project_first_app/booking/{{ b.pk }}/change/">{{ b.ticket or 'Оформить' }}</a></td>{% endif %}</tr>{% endfor %}</table></main>
+<h2>Отзывы</h2>{% for r in reviews %}<article><b>{{ r.author }} · {{ r.date }}</b><span>{{ r.text }}</span><strong>{{ r.rating }}/10</strong></article>{% endfor %}
+<main><form method="post">{{ csrf_input }}{{ review.as_p() }}<button name="review">Оставить отзыв</button></form></main>{% endblock %}
