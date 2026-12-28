@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пулково · Табло</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:4%;background:#eef2f6;color:#102643;font:16px/1.5 system-ui}
+nav,section,article,.line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding-bottom:22px;border-bottom:1px solid #bdcad9}nav b,article span{margin-right:auto}
+article,section,main{background:white;padding:20px;margin:12px 0;border-radius:14px;overflow:auto}
+a{color:#1454a1;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+input,select,button,textarea{font:inherit;padding:9px 14px;border:1px solid #bccada;border-radius:8px;max-width:100%}
+button{background:#123460;color:white;cursor:pointer}button:hover{background:#205695}
+strong{background:#ffdf75;padding:6px 12px;border-radius:6px}small,label{display:block;color:#526580}
+table{width:100%;text-align:left}td,th{padding:10px;border-bottom:1px solid #eee}.errorlist{color:#b52832}
+</style>
+<body>{% set u=request.user %}
+<nav><b>✈ ПУЛКОВО</b><a href="/">Табло</a>
+{% if u.is_staff %}<a href="/owner/">Практики</a><a href="/admin/">Управление</a>{% endif %}
+{% if u.is_authenticated %}{{ u.username }}<form method="post" action="/logout/">{{ csrf_input }}<button>Выйти</button></form>
+{% else %}<a href="/login/">Вход</a><a href="/signup/">Регистрация</a>{% endif %}</nav>
+{% block body %}{% endblock %}</body></html>

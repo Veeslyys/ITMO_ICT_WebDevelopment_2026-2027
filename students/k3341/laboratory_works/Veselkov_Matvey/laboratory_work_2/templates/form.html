@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block body %}<main><h1>{{ title or ('Автомобиль' if form else 'Удалить автомобиль?') }}</h1>
+<form method="post">{{ csrf_input }}{% if form %}{{ form.as_p() }}{% else %}{{ object }}{% endif %}
+<button>{{ title or ('Сохранить' if form else 'Удалить') }}</button></form></main>{% endblock %}
